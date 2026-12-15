@@ -69,15 +69,14 @@ function documentFlow(){
     <path class="sheet" d="M0 0H57L77 20V113H0Z"/><path class="paper-fold" d="M57 0V20H77"/>
     ${series(9,j=>`<path d="M12 ${28+8*j}h${j%3===2?31:52}" class="print"/>`)}
     ${i===4?'<rect class="scanner" x="5" y="18" width="67" height="2"/>':''}</g>`);
-  return panel('Prefect runs the pipeline. An embedding model converts each text chunk to a vector. PostgreSQL stores the vectors with pgvector. The 3D projection illustrates similarity.',
-    `<rect x="32" y="30" width="536" height="265" rx="17" class="envelope"/>
+  return panel('Prefect runs the pipeline. An embedding model converts each text chunk to a vector. PostgreSQL stores the vectors with pgvector. Nearby points illustrate similar meanings.',
+    `<rect x="32" y="30" width="536" height="247" rx="17" class="envelope"/>
     <rect x="50" y="14" width="102" height="31" rx="15" class="stamp"/>${label(101,37,'Prefect')}
     ${series(3,i=>stream('M120 '+(113+i*21)+' L148 '+(86+i*58),1,1.3))}
     ${pages}${chunkCards()}${embeddingRows()}${vectorProjection()}
     ${label(85,248,'Extract')}${label(185,248,'Chunks')}${label(307,248,'Embeddings')}
     <g class="store-symbol" transform="translate(422 235)"><ellipse rx="10" ry="4"/><path d="M-10 0v11a10 4 0 0 0 20 0V0M-10 6a10 4 0 0 0 20 0"/></g>
-    ${label(485,248,'pgvector')}
-    <g class="projection-note">${label(474,274,'3D projection')}</g>`);
+    ${label(485,248,'pgvector')}`);
 }
 
 const questions = [
@@ -138,7 +137,7 @@ function cacheFlow(hit=true){
 
 // Public artwork for the dashboard when internal images are unavailable.
 function dashboardDemo(active=0){
-  const titles=['Image search','Moderation','Ads'];
+  const titles=['Image search','Moderation','Ads','AI workflow presets','Image search gallery'];
   const product=(x,y,n,selected)=>`<g transform="translate(${x} ${y})">
     <rect width="110" height="88" rx="8" fill="${selected?'#e8efff':'#f7f8fb'}" stroke="${selected?'currentColor':'#d5daea'}"/>
     <g transform="translate(55 45)" fill="${['#1c51f9','#182950','#99adf8','#e18b60'][n]}">
@@ -146,10 +145,13 @@ function dashboardDemo(active=0){
     '<path d="M-22-28l-19 12 9 17 11-5v31h42V-4l11 5 9-17-19-12H12a12 10 0 0 1-24 0Z"/><path d="M-10-6H10M-10 0H4" stroke="white" stroke-width="3"/>'}
     </g>
     ${selected?'<circle cx="99" cy="10" r="11"/><path d="M94 10l4 4 7-8" fill="none" stroke="white" stroke-width="2"/>':''}</g>`;
-  return `<div class="reader"><div class="choices">${titles.map((title,i)=>`<button data-demo="${i}" aria-pressed="${i===active}">${title}</button>`).join('')}</div>
-    ${panel(titles[active],'<rect x="37" y="30" width="526" height="258" rx="12" fill="white"/><path d="M37 75H563" stroke="#dae1ef"/><circle cx="60" cy="53" r="5"/><circle cx="77" cy="53" r="5"/><circle cx="94" cy="53" r="5"/>'+
-    (active===0?product(60,133,0,true)+stream('M170 178H274',4,2)+product(278,96,1,false)+product(408,96,0,true)+product(278,193,2,false)+product(408,193,3,false):
-     active===1?product(90,126,1,false)+stream('M200 170H350',5,2)+'<path d="M415 99l61 24v45q0 48-61 76-61-28-61-76v-45Z"/><path d="M390 167l18 18 34-39" stroke="white" stroke-width="7" fill="none"/>':
-     product(67,130,3,false)+stream('M177 174H264',4,1.5)+series(3,i=>`<rect x="265" y="${116+i*49}" width="${233-i*58}" height="28" rx="5" opacity="${1-i*.28}"/>`)))}
-    <small>Dashboard illustration</small></div>`;
+  const frame='<rect x="37" y="30" width="526" height="258" rx="12" fill="white"/><path d="M37 75H563" stroke="#dae1ef"/><circle cx="60" cy="53" r="5"/><circle cx="77" cy="53" r="5"/><circle cx="94" cy="53" r="5"/>';
+  const drawings=[
+    ()=>product(60,133,0,true)+stream('M170 178H274',4,2)+product(278,96,1,false)+product(408,96,0,true)+product(278,193,2,false)+product(408,193,3,false),
+    ()=>product(90,126,1,false)+stream('M200 170H350',5,2)+'<path d="M415 99l61 24v45q0 48-61 76-61-28-61-76v-45Z"/><path d="M390 167l18 18 34-39" stroke="white" stroke-width="7" fill="none"/>',
+    ()=>product(67,130,3,false)+stream('M177 174H264',4,1.5)+series(3,i=>`<rect x="265" y="${116+i*49}" width="${233-i*58}" height="28" rx="5" opacity="${1-i*.28}"/>`),
+    ()=>product(70,130,0,false)+stream('M180 174H265',4,2)+chip(310,174,true)+stream('M355 174H450',4,2)+'<circle cx="478" cy="174" r="29"/><path d="M464 174l10 10 18-21" fill="none" stroke="white" stroke-width="4"/>',
+    ()=>series(8,i=>product(61+i%4*122,87+Math.floor(i/4)*96,[2,0,3,1,3,1,0,2][i],i===1))
+  ];
+  return panel(titles[active],frame+drawings[active]());
 }

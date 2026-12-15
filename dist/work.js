@@ -7,7 +7,74 @@ const projectList = [
   {id:'cache',type:'data',org:'Kazee Digital Indonesia · 2024',title:'A faster path for repeated ML inputs',summary:'A three-node Redis HA cache with Sentinel and HAProxy. Repeated inputs reuse previous analysis results without running the models again.',impact:'Reduced GPU load by up to 60%.',tags:'Redis · Sentinel · HAProxy · Grafana'},
   {id:'social',type:'graph',org:'Kazee Digital Indonesia · 2022–2023',title:'Social network & sentiment analysis',summary:'Graph applications for exploring social accounts, entities, and their connections. Selecting a node opens the source posts behind its relationships.',impact:'Analysts can follow a conversation back to its content, with sentiment, source, and time filters.',tags:'Laravel · AntV G6 · Graph API · Sentiment'}
 ];
-function portalIllustration(){return dashboardDemo();}
+const dashboardShots=[];
+function portalIllustration(usePhotos=dashboardShots.length>0) {
+ const slides=usePhotos?dashboardShots.map((shot,i)=>
+   `<button class="dashboard-shot" data-open-shot="${i}" aria-label="View ${shot.title.toLowerCase()} screenshot"><img src="${shot.file}" alt="${shot.alt}" width="1280" height="720" loading="lazy"></button>`
+ ):Array.from({length:5},(_,i)=>`<div class="dashboard-shot dashboard-demo">${dashboardDemo(i)}</div>`);
+ return `<div class="dashboard-gallery">
+   <div class="dashboard-track" role="region" aria-label="${usePhotos?'Dashboard screenshots':'Dashboard illustration'}" tabindex="0">${slides.join('')}</div>
+   <div class="dashboard-dots" role="group" aria-label="${usePhotos?'Choose screenshot':'Choose slide'}">
+     ${slides.map((_,i)=>`<button data-select-shot="${i}" aria-label="${usePhotos?'Show screenshot '+(i+1)+' of 5':(i+1)+' / 5'}" aria-pressed="${i===0}"><span></span></button>`).join('')}
+   </div></div>`;
+}
+projectContainer.addEventListener('error',event=>{
+ if(!event.target.matches('.dashboard-shot img'))return;
+ const scene=event.target.closest('.portal');
+ if(!scene?.isConnected)return;
+ stopCarousel();
+ scene.innerHTML=portalIllustration(false);
+ localize(scene);
+ observePlates(scene);
+ stopCarousel=startCarousel(scene);
+},true);
+
+function moveDashboard(track,index) {
+ track.scrollTo({left:track.clientWidth*index,behavior:motionPreference.matches?'instant':'smooth'});
+}
+
+let stopCarousel=()=>{};
+function startCarousel(root){
+ const gallery=root.querySelector('.dashboard-gallery');
+ if(!gallery)return ()=>{};
+ const track=gallery.querySelector('.dashboard-track');
+ const dots=gallery.querySelectorAll('[data-select-shot]');
+ const current=()=>Math.round(track.scrollLeft/track.clientWidth);
+ let visible=false,hovered=false,timer;
+ function schedule(){
+   clearTimeout(timer);
+   if(!visible||hovered||document.hidden||motionPreference.matches||
+      gallery.matches(':focus-within')||document.querySelector('#screenshot-dialog[open]'))return;
+   timer=setTimeout(()=>moveDashboard(track,(current()+1)%dots.length),5000);
+ }
+ const observer=new IntersectionObserver(([entry])=>{
+   visible=entry.intersectionRatio>=.5;
+   schedule();
+ },{threshold:.5});
+ observer.observe(track);
+ const events=new AbortController();
+ const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
+ on(track,'scroll',()=>{
+   const index=current();
+   dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
+   schedule();
+ });
+ on(gallery,'pointerenter',e=>{hovered=e.pointerType==='mouse';schedule()});
+ on(gallery,'pointerleave',()=>{hovered=false;schedule()});
+ on(gallery,'focusin',schedule);
+ on(gallery,'focusout',()=>queueMicrotask(schedule));
+ on(document,'visibilitychange',schedule);
+ on(motionPreference,'change',schedule);
+ on(track,'keydown',event=>{
+   const destinations={ArrowLeft:current()-1,ArrowRight:current()+1,Home:0,End:dots.length-1};
+   if(!Object.hasOwn(destinations,event.key))return;
+   event.preventDefault();
+   const index=Math.max(0,Math.min(dots.length-1,destinations[event.key]));
+   if(event.target!==track)track.children[index].focus({preventScroll:true});
+   moveDashboard(track,index);
+ });
+ return ()=>{visible=false;clearTimeout(timer);observer.disconnect();events.abort()};
+}
 function randSeed(seed) {
  return () => {
   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
@@ -150,10 +217,12 @@ motionPreference.addEventListener('change',()=>{
  observePlates(projectContainer);
 });
 function renderProjects(filter) {
+ stopCarousel();
  plateObserver.disconnect();
  projectContainer.innerHTML=projectList.filter(p=>filter==='all'||p.type===filter).map(p=>`<article class="project" id="project-${p.id}"><div class="project-illustration ${p.id}" data-illustration="${p.id}">${illustration(p.id)}</div><div class="project-copy"><span class="meta">${p.org}</span><h3>${p.title}</h3><p>${p.summary}</p><p class="project-impact">${p.impact}</p><div class="tags">${p.tags}</div></div></article>`).join('');
  localize(projectContainer);
  observePlates(projectContainer);
+ stopCarousel=startCarousel(projectContainer);
 }
 renderProjects('all');
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
@@ -176,12 +245,6 @@ projectContainer.addEventListener('click',event=>{
    selectSnaNode(scene.querySelector('[data-sna-node="'+button.dataset.bridge+'"]'),true);
    return;
  }
- if(button?.matches('[data-demo]')){
-   plateObserver.unobserve(scene.querySelector('.plate'));
-   scene.innerHTML=dashboardDemo(Number(button.dataset.demo));
-   observePlates(scene);
-   scene.querySelector('[aria-pressed=true]').focus({preventScroll:true});
- }
  if(button?.matches('[data-question]')){
    scene.innerHTML=assistantFlow(Number(button.dataset.question));
    scene.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -198,6 +261,12 @@ projectContainer.addEventListener('click',event=>{
  if(button?.matches('[data-cache],[data-outage]')){
    observePlates(scene);
    scene.querySelector('button').focus({preventScroll:true});
+ }
+ const screenshotButton=event.target.closest('[data-open-shot]');
+ if(screenshotButton)openDashboardShot(Number(screenshotButton.dataset.openShot),screenshotButton);
+ const screenshotTab=event.target.closest('[data-select-shot]');
+ if(screenshotTab){
+  moveDashboard(screenshotTab.closest('.dashboard-gallery').querySelector('.dashboard-track'),Number(screenshotTab.dataset.selectShot));
  }
  const node=event.target.closest('[data-sna-node]');
  if(node)selectSnaNode(node);
@@ -217,6 +286,22 @@ projectContainer.addEventListener('keydown',event=>{
   event.preventDefault();
   selectSnaNode(node);
  }
+});
+const screenshotDialog=document.querySelector('#screenshot-dialog');
+let screenshotOpener;
+function openDashboardShot(index,opener) {
+ const shot=dashboardShots[index];
+ screenshotOpener=opener;
+ document.querySelector('#screenshot-content').innerHTML=`<h2 id="screenshot-title">${shot.title}</h2><img src="${shot.file}" alt="${shot.alt}" width="1280" height="720">`;
+ localize(screenshotDialog);
+ screenshotDialog.showModal();
+}
+document.querySelector('[data-close-screenshot]').addEventListener('click',()=>screenshotDialog.close());
+screenshotDialog.addEventListener('close',()=>screenshotOpener?.focus({preventScroll:true}));
+screenshotDialog.addEventListener('click',event=>{
+ if(event.target!==screenshotDialog)return;
+ const rect=screenshotDialog.getBoundingClientRect();
+ if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)screenshotDialog.close();
 });
 const career=document.querySelector('#career-timeline');
 let scrollPending=false;

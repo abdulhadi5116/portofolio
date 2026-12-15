@@ -64,7 +64,7 @@
 /* Swipeable screenshots keep the project illustration compact. */
 .dashboard-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:5px;overscroll-behavior-x:contain}
 .dashboard-track::-webkit-scrollbar{display:none}
-.dashboard-shot{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0}
+.dashboard-shot{flex:0 0 100%;min-width:0;scroll-snap-align:start;border-radius:0}
 .dashboard-track:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
 .dashboard-dots{display:flex;justify-content:center;gap:0;margin-top:4px}
 .dashboard-dots button{display:grid;place-items:center;width:36px;height:36px;border:0;padding:0;background:transparent}
