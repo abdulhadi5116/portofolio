@@ -15,8 +15,18 @@
 .plate .register{opacity:.58}
 .plate .wire{opacity:.35;stroke-dasharray:4 5}
 .plate .idle{opacity:.24}
-.plate .wire.vector{stroke-width:.7;opacity:.2;stroke-dasharray:none}
-.plate .vector{opacity:.79}
+.plate .axes,.plate .index-arrow{fill:none;stroke:white;stroke-width:1.65;opacity:.62}
+.plate .index-arrow{opacity:1;stroke-width:2.5}
+.plate .mint{--point:#7ffff0;fill:var(--point)}
+.plate .apricot{--point:#ffcf81;fill:var(--point)}
+.plate .match-0{--phase:0s}
+.plate .match-1{--phase:-4s}
+.plate .match-2{--phase:-2s}
+.plate .projection,.plate .halo{stroke:var(--point);stroke-width:2;fill:none;animation:locate 6s var(--phase) infinite}
+.plate .projection{stroke-dasharray:4 4}
+.plate .fragment rect{animation:identify 6s var(--phase) infinite}
+@keyframes locate{0%,27%{opacity:1}34%,94%{opacity:.2}}
+@keyframes identify{0%,27%{stroke:var(--point);stroke-width:3}34%,94%{stroke:white;stroke-width:1.5}}
 .plate .envelope{stroke-dasharray:4 6;opacity:.58}
 .plate .stamp{fill:#fff}
 .project-illustration svg.plate .stamp+text{fill:var(--blue)}
@@ -25,7 +35,6 @@
 .plate .sheet{fill:#dce6ff;stroke:#123ccd}
 .plate .print{stroke:#7b9aff;stroke-width:3}
 .plate .scanner{fill:#1738c8;animation:sweep 3s ease-in-out infinite alternate}
-.plate .fragment{animation:drift 3s var(--delay) ease-in-out infinite alternate}
 .plate .fragment path{stroke-width:3}
 .plate .fragment rect{fill:#3964ff}
 .plate .slot{fill:#dbe4ff}
@@ -40,7 +49,6 @@
 .plate .result{fill:#2155ff}
 @keyframes fill-slot{from{fill:#dbe4ff}}
 @keyframes sweep{to{transform:translateY(80px)}}
-@keyframes drift{to{transform:translateX(-8px)}}
 @keyframes pulse{to{opacity:.24}}
 .experiment,.choices{display:flex;align-items:center;gap:7px}
 .experiment{padding:15px 5%;justify-content:space-between;border-top:1px solid #2448bb30;font-size:clamp(12px,2.1cqw,14px);letter-spacing:-.015em}

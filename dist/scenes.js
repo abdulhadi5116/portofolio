@@ -14,26 +14,49 @@ function storeShape(x,y,name,offline=false) {
     ${series(3,i=>`<g transform="translate(0 ${20-i*23})"><path d="M-43 0v18a43 15 0 0 0 86 0V0Z"/><ellipse rx="43" ry="15"/><circle cx="27" cy="21" r="3"/></g>`)}
   </g>${label(x,y+(name==='pgvector'?113:91),name)}`;
 }
+// The symbols pair three chunks with their projections, independently of colour.
+const examples=[
+  [334,96,'mint','<circle r="6"/>'],
+  [357,111,'mint','<polygon points="0,-8 8,0 0,8 -8,0"/>'],
+  [399,165,'apricot','<polygon points="0,-8 8,6 -8,6"/>']
+];
+function vectorSpace(){
+  const grid=series(5,i=>`<path d="M${298+i*12} ${184+i*6}l72-36M${442-i*12} ${184+i*6}l-72-36M298 ${168-i*16}l72-36 72 36"/>`);
+  const clouds=[[345,102,'mint'],[399,163,'apricot']].map(([x,y,tone])=>
+    `<g class="${tone}">${series(28,i=>{
+      const angle=i*2.39996, radius=6+Math.sqrt(i)*4.3;
+      const dx=radius*Math.cos(angle),dy=radius*.74*Math.sin(angle)+dx*.32;
+      return `<circle cx="${(x+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="${i%3===0?2.3:1.7}" opacity="${.95-i*.013}"/>`;
+    })}</g>`).join('');
+  const marks=examples.map(([x,y,tone,shape],i)=>`
+    <g class="${tone} match-${i}">
+      <path class="projection" d="M258 ${74+i*58} Q292 ${74+i*58} ${x} ${y}"/>
+      <g transform="translate(${x} ${y})"><circle class="halo" r="11"/>
+      <circle r="9" fill="var(--paper)"/>${shape}</g>
+    </g>`).join('');
+  return `<g class="space">
+    <g class="axes"><path d="M298 84l72-36 72 36v100l-72 36-72-36Z M298 84l72 36 72-36M370 120v100"/>
+    <g opacity=".32">${grid}<path d="M370 48v100l72 36M370 148l-72 36"/></g></g>
+    ${clouds}${marks}<path class="index-arrow" d="M446 139h20m-7-7 7 7-7 7"/>
+  </g>`;
+}
+function chunkCards(){
+  return examples.map(([, ,tone,shape],i)=>`<g transform="translate(185 ${66+58*i}) skewY(-10)">
+    <g class="fragment ${tone} match-${i}"><rect width="73" height="40" rx="4"/>
+    <path d="M26 11h38m-38 9h33m-33 9h${21+6*i}"/>
+    <g transform="translate(13 19)">${shape}</g></g></g>`).join('');
+}
 function documentFlow(){
   const pages=series(5,i=>`<g transform="translate(${41+i*7} ${104-i*4}) skewY(-10)">
     <path class="sheet" d="M0 0H57L77 20V113H0Z"/><path class="paper-fold" d="M57 0V20H77"/>
     ${series(9,j=>`<path d="M12 ${28+8*j}h${j%3===2?31:52}" class="print"/>`)}
     ${i===4?'<rect class="scanner" x="5" y="18" width="67" height="2"/>':''}</g>`);
-  const chunks=series(3,i=>`<g transform="translate(197 ${66+58*i}) skewY(-10)"><g class="fragment" style="--delay:${-i}s">
-    <rect width="74" height="40" rx="3"/><path d="M10 11h53m-53 9h47m-47 9h${24+9*i}"/></g></g>`);
-  const vectors=series(23,i=>{
-    const angle=i*2.39996;
-    const offset=75*Math.sin(angle);
-    const end=128+25*Math.cos(angle);
-    const path=`M270 ${74+(i%3)*58} C325 ${77+(i%3)*58} 338 ${132+offset*1.55} 401 ${132+offset*.68} S455 ${end} 485 ${end}`;
-    return stream(path,5,2.5+i%6*.31,'vector');
-  });
   return panel('Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.',
     `<rect x="35" y="32" width="530" height="245" rx="17" class="envelope"/>
     <rect x="56" y="16" width="102" height="31" rx="15" class="stamp"/>${label(107,39,'Prefect')}
-    ${series(3,i=>stream('M142 '+(107+i*24)+' L197 '+(76+i*58),2,1.2))}
-    ${pages}${chunks}${vectors}${storeShape(515,136,'pgvector')}
-    ${label(100,249,'Extract')}${label(235,249,'Chunks')}${label(378,249,'Embeddings')}`);
+    ${series(3,i=>stream('M142 '+(107+i*24)+' L185 '+(76+i*58),2,1.2))}
+    ${pages}${chunkCards()}${vectorSpace()}${storeShape(515,136,'pgvector')}
+    ${label(100,249,'Extract')}${label(220,249,'Chunks')}${label(370,249,'Vector space')}`);
 }
 
 const questions = [

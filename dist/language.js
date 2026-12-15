@@ -158,7 +158,7 @@ const indonesianCopy = {
   "Mixed stance": "Sikap beragam",
   "Fictional conversations · reference illustration": "Percakapan fiktif · ilustrasi referensi",
   "Interactive particle network illustrating connected data systems": "Jaringan interaktif yang menggambarkan keterhubungan sistem data",
-  "Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.": "Prefect mengatur seluruh workflow. Teks dokumen dibagi menjadi contextual chunks, diubah menjadi embedding, lalu diindeks ke pgvector.",
+  "Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.": "Prefect mengatur alur dari ekstraksi teks sampai indexing di pgvector. Setiap chunk punya satu embedding. Dua chunk yang maknanya mirip ditampilkan berdekatan di ruang vektor.",
   "Crawler records pass through replicated Kafka brokers. During a MongoDB outage the queue retains them.": "Data crawler masuk ke broker Kafka dengan replikasi. Saat MongoDB outage, data tetap ditampung di antrean.",
   "Requests check Redis first. A cache hit returns a stored result. A miss runs GPU inference and caches the result.": "Request memeriksa Redis lebih dulu. Cache hit mengembalikan hasil tersimpan. Jika cache miss, model dijalankan di GPU dan hasilnya disimpan ke cache.",
   "Illustrative social network based on the supplied reference, showing figures, influencers, connected accounts, and sentiment on relationships.": "Ilustrasi jejaring dari referensi, berisi tokoh, influencer, akun yang terhubung, dan sentiment pada tiap relasi.",
