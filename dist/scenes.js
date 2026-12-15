@@ -12,7 +12,7 @@ function stream(path, count=5, speed=3, kind='') {
 function storeShape(x,y,name,offline=false) {
   return `<g transform="translate(${x} ${y})" class="vault ${offline?'offline':''}">
     ${series(3,i=>`<g transform="translate(0 ${20-i*23})"><path d="M-43 0v18a43 15 0 0 0 86 0V0Z"/><ellipse rx="43" ry="15"/><circle cx="27" cy="21" r="3"/></g>`)}
-  </g>${label(x,y+(name==='pgvector'?113:91),name)}`;
+  </g>${label(x,y+91,name)}`;
 }
 // The symbols pair three chunks with their projections, independently of colour.
 const examples=[
@@ -20,7 +20,7 @@ const examples=[
   [357,111,'mint','<polygon points="0,-8 8,0 0,8 -8,0"/>'],
   [399,165,'apricot','<polygon points="0,-8 8,6 -8,6"/>']
 ];
-function vectorSpace(){
+function vectorProjection(){
   const grid=series(5,i=>`<path d="M${298+i*12} ${184+i*6}l72-36M${442-i*12} ${184+i*6}l-72-36M298 ${168-i*16}l72-36 72 36"/>`);
   const clouds=[[345,102,'mint'],[399,163,'apricot']].map(([x,y,tone])=>
     `<g class="${tone}">${series(28,i=>{
@@ -30,33 +30,54 @@ function vectorSpace(){
     })}</g>`).join('');
   const marks=examples.map(([x,y,tone,shape],i)=>`
     <g class="${tone} match-${i}">
-      <path class="projection" d="M258 ${74+i*58} Q292 ${74+i*58} ${x} ${y}"/>
+
       <g transform="translate(${x} ${y})"><circle class="halo" r="11"/>
       <circle r="9" fill="var(--paper)"/>${shape}</g>
     </g>`).join('');
-  return `<g class="space">
+  return `<g class="space" transform="translate(104 0)">
     <g class="axes"><path d="M298 84l72-36 72 36v100l-72 36-72-36Z M298 84l72 36 72-36M370 120v100"/>
     <g opacity=".32">${grid}<path d="M370 48v100l72 36M370 148l-72 36"/></g></g>
-    ${clouds}${marks}<path class="index-arrow" d="M446 139h20m-7-7 7 7-7 7"/>
+    ${clouds}${marks}
   </g>`;
 }
 function chunkCards(){
-  return examples.map(([, ,tone,shape],i)=>`<g transform="translate(185 ${66+58*i}) skewY(-10)">
+  return examples.map(([, ,tone,shape],i)=>`<g transform="translate(148 ${69+58*i}) skewY(-10)">
     <g class="fragment ${tone} match-${i}"><rect width="73" height="40" rx="4"/>
     <path d="M26 11h38m-38 9h33m-33 9h${21+6*i}"/>
     <g transform="translate(13 19)">${shape}</g></g></g>`).join('');
 }
+// Signed bars represent a few components of each illustrative embedding.
+// A similar pair shares a profile. These values are not production data.
+function embeddingRows(){
+  const values=[
+    [9,-5,14,7,-11,5,-8,13],
+    [11,-7,13,5,-13,6,-6,11],
+    [-8,12,3,-12,9,-7,13,-6]
+  ];
+  return examples.map(([, ,tone,shape],i)=>`
+    <g transform="translate(0 ${82+i*58})" class="${tone} match-${i}">
+      <path class="convert" d="M224 0h22m-6-6 6 6-6 6"/>
+      <g transform="translate(261 0)">${shape}</g>
+      <path class="brackets" d="M279-19h-6v38h6M350-19h6v38h-6"/>
+      <path class="baseline" d="M278 0h73"/>
+      ${values[i].map((v,j)=>`<rect x="${281+8.8*j}" y="${Math.min(-v,0)}" width="6" height="${Math.abs(v)}" rx="1.5"/>`).join('')}
+      <path class="index-arrow" d="M365 0h24m-6-6 6 6-6 6"/>
+    </g>`).join('');
+}
 function documentFlow(){
-  const pages=series(5,i=>`<g transform="translate(${41+i*7} ${104-i*4}) skewY(-10)">
+  const pages=series(5,i=>`<g transform="translate(${45+i*4} ${110-i*4}) scale(.8) skewY(-10)">
     <path class="sheet" d="M0 0H57L77 20V113H0Z"/><path class="paper-fold" d="M57 0V20H77"/>
     ${series(9,j=>`<path d="M12 ${28+8*j}h${j%3===2?31:52}" class="print"/>`)}
     ${i===4?'<rect class="scanner" x="5" y="18" width="67" height="2"/>':''}</g>`);
-  return panel('Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.',
-    `<rect x="35" y="32" width="530" height="245" rx="17" class="envelope"/>
-    <rect x="56" y="16" width="102" height="31" rx="15" class="stamp"/>${label(107,39,'Prefect')}
-    ${series(3,i=>stream('M142 '+(107+i*24)+' L185 '+(76+i*58),2,1.2))}
-    ${pages}${chunkCards()}${vectorSpace()}${storeShape(515,136,'pgvector')}
-    ${label(100,249,'Extract')}${label(220,249,'Chunks')}${label(370,249,'Vector space')}`);
+  return panel('Prefect runs the pipeline. An embedding model converts each text chunk to a vector. PostgreSQL stores the vectors with pgvector. The 3D projection illustrates similarity.',
+    `<rect x="32" y="30" width="536" height="265" rx="17" class="envelope"/>
+    <rect x="50" y="14" width="102" height="31" rx="15" class="stamp"/>${label(101,37,'Prefect')}
+    ${series(3,i=>stream('M120 '+(113+i*21)+' L148 '+(86+i*58),1,1.3))}
+    ${pages}${chunkCards()}${embeddingRows()}${vectorProjection()}
+    ${label(85,248,'Extract')}${label(185,248,'Chunks')}${label(307,248,'Embeddings')}
+    <g class="store-symbol" transform="translate(422 235)"><ellipse rx="10" ry="4"/><path d="M-10 0v11a10 4 0 0 0 20 0V0M-10 6a10 4 0 0 0 20 0"/></g>
+    ${label(485,248,'pgvector')}
+    <g class="projection-note">${label(474,274,'3D projection')}</g>`);
 }
 
 const questions = [

@@ -22,8 +22,11 @@
 .plate .match-0{--phase:0s}
 .plate .match-1{--phase:-4s}
 .plate .match-2{--phase:-2s}
-.plate .projection,.plate .halo{stroke:var(--point);stroke-width:2;fill:none;animation:locate 6s var(--phase) infinite}
-.plate .projection{stroke-dasharray:4 4}
+.plate .convert,.plate .brackets,.plate .halo{stroke:var(--point);stroke-width:2;fill:none;animation:locate 6s var(--phase) infinite}
+.plate .baseline,.plate .store-symbol{fill:none;stroke:currentColor;stroke-width:1.7}
+.plate .baseline{opacity:.52;stroke-width:1}
+.plate .index-arrow{stroke-width:1.8;opacity:.82}
+.project-illustration svg.plate .projection-note text{font-size:17px;font-weight:500;fill:#d7e4ff}
 .plate .fragment rect{animation:identify 6s var(--phase) infinite}
 @keyframes locate{0%,27%{opacity:1}34%,94%{opacity:.2}}
 @keyframes identify{0%,27%{stroke:var(--point);stroke-width:3}34%,94%{stroke:white;stroke-width:1.5}}
