@@ -1,0 +1,10 @@
+.env
+.env.*
+.dev.vars*
+.wrangler/
+wrangler.*
+.openai/
+dist/images/
+*.key
+*.pem
+.DS_Store
