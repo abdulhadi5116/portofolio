@@ -1,0 +1,111 @@
+// Small, self-contained illustrations. The same coordinate system keeps the
+// visual weight of the different systems consistent across the project list.
+const series = (n, draw) => Array.from({length:n},(_,i)=>draw(i)).join('');
+const label = (x,y,value) => `<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
+const panel = (title, body) => `<svg class="plate" viewBox="0 0 600 318" role="img" aria-label="${title}">
+  <path d="M18 24h12m-6-6v12 M570 24h12m-6-6v12 M18 294h12m-6-6v12 M570 294h12m-6-6v12" class="register"/>
+  ${body}</svg>`;
+function stream(path, count=5, speed=3, kind='') {
+  return `<path class="wire ${kind}" d="${path}"/>`+series(count,i=>
+    `<circle r="${i%3===0?4:2.6}" class="packet-flow ${kind}"><animateMotion path="${path}" dur="${speed}s" begin="-${speed*i/count}s" repeatCount="indefinite"/></circle>`);
+}
+function storeShape(x,y,name,offline=false) {
+  return `<g transform="translate(${x} ${y})" class="vault ${offline?'offline':''}">
+    ${series(3,i=>`<g transform="translate(0 ${20-i*23})"><path d="M-43 0v18a43 15 0 0 0 86 0V0Z"/><ellipse rx="43" ry="15"/><circle cx="27" cy="21" r="3"/></g>`)}
+  </g>${label(x,y+(name==='pgvector'?113:91),name)}`;
+}
+function documentFlow(){
+  const pages=series(5,i=>`<g transform="translate(${41+i*7} ${104-i*4}) skewY(-10)">
+    <path class="sheet" d="M0 0H57L77 20V113H0Z"/><path class="paper-fold" d="M57 0V20H77"/>
+    ${series(9,j=>`<path d="M12 ${28+8*j}h${j%3===2?31:52}" class="print"/>`)}
+    ${i===4?'<rect class="scanner" x="5" y="18" width="67" height="2"/>':''}</g>`);
+  const chunks=series(3,i=>`<g transform="translate(197 ${66+58*i}) skewY(-10)"><g class="fragment" style="--delay:${-i}s">
+    <rect width="74" height="40" rx="3"/><path d="M10 11h53m-53 9h47m-47 9h${24+9*i}"/></g></g>`);
+  const vectors=series(23,i=>{
+    const angle=i*2.39996;
+    const offset=75*Math.sin(angle);
+    const end=128+25*Math.cos(angle);
+    const path=`M270 ${74+(i%3)*58} C325 ${77+(i%3)*58} 338 ${132+offset*1.55} 401 ${132+offset*.68} S455 ${end} 485 ${end}`;
+    return stream(path,5,2.5+i%6*.31,'vector');
+  });
+  return panel('Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.',
+    `<rect x="35" y="32" width="530" height="245" rx="17" class="envelope"/>
+    <rect x="56" y="16" width="102" height="31" rx="15" class="stamp"/>${label(107,39,'Prefect')}
+    ${series(3,i=>stream('M142 '+(107+i*24)+' L197 '+(76+i*58),2,1.2))}
+    ${pages}${chunks}${vectors}${storeShape(515,136,'pgvector')}
+    ${label(100,249,'Extract')}${label(235,249,'Chunks')}${label(378,249,'Embeddings')}`);
+}
+
+const questions = [
+  ['Leave policy','Where do I request leave?','Submit a request in the HR portal.','Employee handbook','Open the HR portal, choose Leave, and enter your dates.'],
+  ['Project notes','When is the project review?','The team meets on Friday.','Project notes','Friday’s review covers the prototype and feedback from the pilot.'],
+  ['Security guide','How do I report a suspicious email?','Use the report button in your inbox.','Security guide','Select the message and choose Report phishing.']
+];
+function assistantFlow(index=0){
+  const [,question,answer,source,passage]=questions[index];
+  return `<div class="reader">
+    <div class="choices" role="group" aria-label="Example questions">${questions.map(([title],i)=>`<button data-question="${i}" aria-pressed="${index===i}">${title}</button>`).join('')}</div>
+    <div class="conversation" aria-live="polite">
+      <div class="query">${question}</div>
+      <div class="response"><img src="mark.svg" width="28" height="28" alt=""><div><p>${answer}</p>
+      <button class="cite" data-source aria-expanded="true"><span>1</span> <b>${source}</b></button>
+      <div class="passage"><mark>${passage}</mark></div></div></div>
+    </div><small>Example conversation</small>
+  </div>`;
+}
+function simulation(control,on,action,status){
+  return `<div class="experiment"><button data-${control} aria-pressed="${on}">${action}</button><span role="status">${status}</span></div>`;
+}
+function kafkaFlow(blocked=false){
+  const crawlers=series(3,i=>`<g transform="translate(54 ${55+57*i})">
+    <rect width="64" height="43" rx="5" class="surface"/><path d="M0 12h64M10 23h43M10 31h24" class="ink"/>
+    <circle cx="8" cy="6" r="2"/><circle cx="15" cy="6" r="2"/></g>
+    ${stream('M118 '+(76+i*57)+' C166 '+(76+i*57)+' 155 '+(90+i*43)+' 212 '+(90+i*43),4,1.7)}`);
+  const brokers=series(3,i=>`<g transform="translate(208 ${72+i*43})">
+    <path d="M0 0l13-9h160l-13 9Z" class="lid"/><path d="M160 0l13-9v34l-13 9Z" class="side"/>
+    <rect width="160" height="34" rx="2" class="surface"/>
+    ${series(10,j=>`<rect class="slot ${j<3?'busy':blocked?'waiting':''}" x="${9+14.5*j}" y="8" width="10" height="18" rx="2" style="--delay:${j*.12}s"/>`)}
+  </g>`);
+  return panel('Crawler records pass through replicated Kafka brokers. During a MongoDB outage the queue retains them.',
+    crawlers+brokers+label(86,235,'Crawlers')+label(292,235,'Kafka')+label(292,263,'3 replicated brokers')+
+    (blocked?'<path d="M381 133H468" class="wire idle"/><circle class="halt" cx="426" cy="133" r="17"/><path d="M422 126v14m8-14v14" stroke="white" stroke-width="4"/>':stream('M381 133H468',4,1.6))+
+    storeShape(510,144,'MongoDB',blocked))+
+    simulation('outage',blocked,blocked?'Restore database':'Simulate database outage',blocked?'Queue retains incoming records.':'Records move downstream.');
+}
+function chip(x,y,active){
+  return `<g class="chip ${active?'':'asleep'}" transform="translate(${x} ${y})">
+    ${series(4,j=>`<g transform="rotate(${90*j})">${series(7,i=>`<path class="ink" d="M${i*9-27} -35v-11"/>`)}</g>`)}
+    <rect x="-35" y="-35" width="70" height="70" rx="8" class="surface"/>
+    ${series(25,i=>`<rect x="${-24+i%5*10}" y="${-24+Math.floor(i/5)*10}" width="8" height="8" rx="1" style="--delay:${-i*.17}s" class="core"/>`)}
+    ${label(0,72,'GPU')}</g>`;
+}
+function cacheFlow(hit=true){
+  const route=(path,active)=>active?stream(path,9,2.9):`<path d="${path}" class="wire idle"/>`;
+  return panel('Requests check Redis first. A cache hit returns a stored result. A miss runs GPU inference and caches the result.',
+    stream('M95 130H164',3,1.5)+
+    route('M243 116C300 45 435 45 502 115',hit)+
+    route('M239 155Q262 212 317 212M401 212Q467 212 504 150',!hit)+
+    `<g class="signal">${series(13,i=>`<path class="ink" d="M${46+4*i} 130v${(i%2?1:-1)*(11+18*Math.sin(i*.26))}"/>`)}</g>`+
+    label(72,218,'Request')+storeShape(201,127,'Redis HA')+chip(359,212,!hit)+
+    `<circle class="result" cx="521" cy="132" r="31"/><path d="M506 132l10 10 19-22" stroke="white" fill="none" stroke-width="4"/>`+
+    label(521,218,'Result')+label(360,46,'Cached result'))+
+    simulation('cache',!hit,hit?'Try a new input':'Repeat the same input',hit?'Cache hit · GPU call avoided':'Cache miss · result stored for reuse');
+}
+
+// Public artwork for the dashboard when internal images are unavailable.
+function dashboardDemo(active=0){
+  const titles=['Image search','Moderation','Ads'];
+  const product=(x,y,n,selected)=>`<g transform="translate(${x} ${y})">
+    <rect width="110" height="88" rx="8" fill="${selected?'#e8efff':'#f7f8fb'}" stroke="${selected?'currentColor':'#d5daea'}"/>
+    <g transform="translate(55 45)" fill="${['#1c51f9','#182950','#99adf8','#e18b60'][n]}">
+    ${n===3?'<path d="M-22-15h44l6 39h-56Z"/><path d="M-11-10v-6a11 11 0 1 1 22 0v6" class="ink"/>':
+    '<path d="M-22-28l-19 12 9 17 11-5v31h42V-4l11 5 9-17-19-12H12a12 10 0 0 1-24 0Z"/><path d="M-10-6H10M-10 0H4" stroke="white" stroke-width="3"/>'}
+    </g>
+    ${selected?'<circle cx="99" cy="10" r="11"/><path d="M94 10l4 4 7-8" fill="none" stroke="white" stroke-width="2"/>':''}</g>`;
+  return `<div class="reader"><div class="choices">${titles.map((title,i)=>`<button data-demo="${i}" aria-pressed="${i===active}">${title}</button>`).join('')}</div>
+    ${panel(titles[active],'<rect x="37" y="30" width="526" height="258" rx="12" fill="white"/><path d="M37 75H563" stroke="#dae1ef"/><circle cx="60" cy="53" r="5"/><circle cx="77" cy="53" r="5"/><circle cx="94" cy="53" r="5"/>'+
+    (active===0?product(60,133,0,true)+stream('M170 178H274',4,2)+product(278,96,1,false)+product(408,96,0,true)+product(278,193,2,false)+product(408,193,3,false):
+     active===1?product(90,126,1,false)+stream('M200 170H350',5,2)+'<path d="M415 99l61 24v45q0 48-61 76-61-28-61-76v-45Z"/><path d="M390 167l18 18 34-39" stroke="white" stroke-width="7" fill="none"/>':
+     product(67,130,3,false)+stream('M177 174H264',4,1.5)+series(3,i=>`<rect x="265" y="${116+i*49}" width="${233-i*58}" height="28" rx="5" opacity="${1-i*.28}"/>`)))}
+    <small>Dashboard illustration</small></div>`;
+}

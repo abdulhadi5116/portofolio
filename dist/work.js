@@ -7,51 +7,7 @@ const projectList = [
   {id:'cache',type:'data',org:'Kazee Digital Indonesia · 2024',title:'A faster path for repeated ML inputs',summary:'A three-node Redis HA cache with Sentinel and HAProxy. Repeated inputs reuse previous analysis results without running the models again.',impact:'Reduced GPU load by up to 60%.',tags:'Redis · Sentinel · HAProxy · Grafana'},
   {id:'social',type:'graph',org:'Kazee Digital Indonesia · 2022–2023',title:'Social network & sentiment analysis',summary:'Graph applications for exploring social accounts, entities, and their connections. Selecting a node opens the source posts behind its relationships.',impact:'Analysts can follow a conversation back to its content, with sentiment, source, and time filters.',tags:'Laravel · AntV G6 · Graph API · Sentiment'}
 ];
-const line = (d, cls='') => `<path d="${d}" class="flow-line ${cls}"/>`;
-const text = (x,y,label,cls='') => `<text x="${x}" y="${y}" class="${cls}" text-anchor="middle">${label}</text>`;
-function documentIcon(x,y,small=false) {
-  return `<g transform="translate(${x} ${y}) scale(${small?.7:1})" class="doc-icon"><path d="M0 0H27L39 12V51H0Z"/><path d="M27 0V12H39M8 23H30M8 31H30M8 39H23"/></g>`;
-}
-function database(x,y,label) {
-  return `<g class="database" transform="translate(${x} ${y})"><path d="M-29 0V44C-29 58 29 58 29 44V0"/><ellipse rx="29" ry="10"/><path d="M-29 22C-29 36 29 36 29 22"/></g>${text(x,y+88,label)}`;
-}
-function processor(x,y,label,symbol) {
-  return `<g transform="translate(${x} ${y})" class="processor"><rect x="-30" y="-28" width="60" height="56" rx="7"/><path d="M-40 -17H-30M-40 0H-30M-40 17H-30M30 -17H40M30 0H40M30 17H40M-17 -38V-28M0 -38V-28M17 -38V-28M-17 28V38M0 28V38M17 28V38"/>${text(0,8,symbol,'symbol')}</g>${text(x,y+65,label)}`;
-}
-function svg(label,body) {return `<div class="diagram-scroll" tabindex="0" role="region" aria-label="${label}"><svg viewBox="0 0 660 330" role="img" aria-label="${label}">${body}</svg></div>`;}
-function documentFlow() {
- const pages=documentIcon(47,139)+documentIcon(58,127)+documentIcon(69,115);
- const chunks=[0,1,2].map((n)=>`<g transform="translate(198 ${105+n*45})" class="context-chunk chunk-${n}"><rect width="75" height="35" rx="4"/><path d="M9 11H61M9 18H55M9 25H42"/></g>`).join('');
- const vectors=[0,1,2].map(n=>`<g class="vector-row chunk-${n}" transform="translate(339 ${114+n*40})"><rect width="89" height="19" rx="3"/>${[8,19,12,25,15,22,10].map((h,i)=>`<path d="M${9+i*11} ${17-h/2}V${3+h/2}"/>`).join('')}</g>`).join('');
- const cluster=Array.from({length:23},(_,i)=>{const group=i%3,angle=i*2.39996,r=5+Math.sqrt(i)*3;return `<circle cx="${464+group*15+Math.cos(angle)*r}" cy="${112+group*29+Math.sin(angle)*r}" r="2.7" class="cluster-dot chunk-${group}"/>`}).join('');
- const outline=`<rect class="prefect-envelope" x="14" y="41" width="632" height="263" rx="12"/><rect class="prefect-label-bg" x="35" y="29" width="81" height="24" rx="4"/>${text(75,46,'Prefect','prefect-label')}`;
- return `<div class="document-architecture">${svg('Prefect encloses the complete workflow. Documents become contextual text chunks, then embedding vectors grouped by similarity, and finally a pgvector index.',outline+line('M119 162H188M283 162H329M518 162H552')+pages+text(86,238,'Extract text')+chunks+text(236,266,'Contextual chunks')+vectors+cluster+text(423,238,'Embeddings')+database(588,137,'pgvector'))}</div>`;
-}
-function assistantFlow() {
- return `<div class="knowledge-scene">
-  <div class="knowledge-question"><span class="question-mark">?</span><span>Where is the leave policy?</span></div>
-  <div class="knowledge-body">
-   <div class="knowledge-library">
-    <div class="library-page selected"><span class="paper-corner"></span><b>Employee handbook</b><i></i><i></i><span class="matched-passage">Leave policy</span><i></i><i></i></div>
-    <div class="library-other"><span>▤</span> Project notes</div>
-    <div class="library-other"><span>▤</span> Security guide</div>
-   </div>
-   <div class="knowledge-connector" aria-hidden="true"><span></span><b>⌕</b><span></span></div>
-   <div class="knowledge-response"><span class="answer-symbol">✳</span><p>The leave policy is in the <mark>employee handbook.</mark><sup>1</sup></p><button class="source-button" data-source aria-expanded="false">1 · Employee handbook</button><div class="source-preview" hidden><b>Matched section</b><p>Employee handbook / Leave policy</p></div></div>
-  </div>
-  <div class="knowledge-footer"><span class="citation-line"></span><span>Example · answer grounded in a document</span></div>
- </div>`;
-}
-function portalIllustration(){
- return '<div class="portal-scene"><div class="portal-toolbar"><span class="portal-mark">✳</span>Dashboard<span class="portal-profile"></span></div><div class="portal-main"><div class="portal-apps"><div class="portal-app"><span class="app-image"><i></i><i></i></span><b>Image search</b></div><div class="portal-app"><span class="app-shield">✓</span><b>Moderation</b></div><div class="portal-app"><span class="app-recommend"><i></i><i></i><i></i></span><b>Ads</b></div></div></div></div>';
-}
-function kafkaFlow(blocked=false) {
- const packets=Array.from({length:12},(_,i)=>`<rect x="${252+i%6*21}" y="${95+Math.floor(i/6)*27}" width="14" height="17" rx="2" class="packet"/>`).join('');
- return `<div class="diagram-title">A buffer between crawling and storage</div>${svg('Crawler records pass through replicated Kafka brokers. During a MongoDB outage the queue retains them.',line('M90 128H230')+line('M402 128H545',blocked?'blocked':'')+processor(66,128,'Crawlers','≋')+`<g class="broker"><rect x="244" y="56" width="168" height="116" rx="8"/><rect x="238" y="62" width="168" height="116" rx="8"/><rect x="232" y="68" width="168" height="116" rx="8"/>${packets}</g>`+text(316,212,blocked?'Records wait safely':'Kafka queue')+text(316,236,'3 replicated brokers','secondary')+database(581,106,'MongoDB')+(blocked?text(487,105,'Ⅱ','warning'):text(480,105,'Consumer','secondary')))}<div class="sim-controls"><button data-outage aria-pressed="${blocked}">${blocked?'Restore database':'Simulate database outage'}</button><span>${blocked?'Queue retains incoming records.':'Records move downstream.'}</span></div><div class="visual-note">Simplified architecture · simulated outage</div>`;
-}
-function cacheFlow(hit=true) {
- return `<div class="diagram-title">Same input. Reuse the result.</div>${svg('Requests check Redis first. A cache hit returns a stored result. A miss runs GPU inference and caches the result.',processor(65,150,'Request','≡')+line('M105 150H230')+database(270,129,'Redis HA')+line('M300 145H553',hit?'hot':'inactive')+text(436,126,'Cached result','secondary')+line('M292 178L365 243H507L560 173',hit?'inactive':'hot')+processor(434,243,'GPU inference','✳')+processor(591,150,'Result','✓')+text(344,89,'HAProxy + Sentinel','secondary'))}<div class="sim-controls"><button data-cache aria-pressed="${!hit}">${hit?'Try a new input':'Repeat the same input'}</button><span>${hit?'Cache hit · GPU call avoided':'Cache miss · result stored for reuse'}</span></div><div class="visual-note">Request-path illustration · simulated cache</div>`;
-}
+function portalIllustration(){return dashboardDemo();}
 function randSeed(seed) {
  return () => {
   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
@@ -140,7 +96,7 @@ function snaIllustration(selectedId=null) {
   const active=!selected||node.id===selected.id||adjacent.has(node.id);
   const mixed=Object.values(node.stances).includes('Positive')&&Object.values(node.stances).includes('Negative');
   const color=node.type==='Public figure'?'figure':node.sentiment.toLowerCase();
-  const shape=`<circle cx="${node.x}" cy="${node.y}" r="${node.r}" class="${color}"/>`;
+  const shape=(node.hub?`<circle class="touch" cx="${node.x}" cy="${node.y}" r="28"/>`:"")+`<circle cx="${node.x}" cy="${node.y}" r="${node.r}" class="${color}"/>`;
   const mixedShape=mixed?`<path d="M${node.x} ${node.y-node.r}A${node.r} ${node.r} 0 0 1 ${node.x} ${node.y+node.r}Z" class="negative"/>`:'';
   const label=node.type==='Public figure'?`<text x="${node.x}" y="${node.y+node.r+22}" text-anchor="middle">${node.name}</text>`:'';
   return `<g class="sna-point ${node.type==='Account'?'account':'hub'} ${active?'':'quiet'} ${node.id===selectedId?'selected':''}" ${node.type!=='Account'?`role="button" tabindex="0" aria-label="Show connections for ${node.name}" aria-pressed="${node.id===selectedId}" data-sna-node="${node.id}"`:''}>${shape}${mixedShape}${label}</g>`;
@@ -150,7 +106,9 @@ function snaIllustration(selectedId=null) {
   const relations=Object.entries(selected.stances).map(([id,tone])=>`${tone==='Positive'?'Supports':'Criticizes'} ${nodes[id].name}`).join(' · ');
   detail=`<div class="sna-detail" aria-live="polite"><b>${selected.name}</b><span>${relations||'Connected accounts and conversations'}</span></div>`;
  }
- return `<div class="sna-reference"><svg viewBox="${minX} ${minY} ${width} ${height}" role="group" aria-label="Illustrative social network based on the supplied reference, showing figures, influencers, connected accounts, and sentiment on relationships.">${edgeMarkup}${nodeMarkup}</svg>${detail}<div class="sna-reference-legend"><span><i class="positive"></i>Support</span><span><i class="negative"></i>Criticism</span><span><i class="mixed"></i>Mixed stance</span></div><div class="sna-reference-caption">Fictional conversations · reference illustration</div></div>`;
+ const bridges=nodes.filter(n=>['@ruang.nalar','@dimas.aksara','@catatan.ratri'].includes(n.name));
+ const choices=bridges.map(n=>`<button data-bridge="${n.id}" aria-pressed="${selectedId===n.id}">${n.name}</button>`).join('');
+ return `<div class="sna-reference"><div class="choices">${choices}</div><svg viewBox="${minX} ${minY} ${width} ${height}" role="group" aria-label="Illustrative social network based on the supplied reference, showing figures, influencers, connected accounts, and sentiment on relationships.">${edgeMarkup}${nodeMarkup}</svg>${detail}<div class="sna-reference-legend"><span><i class="positive"></i>Support</span><span><i class="negative"></i>Criticism</span><span><i class="mixed"></i>Mixed stance</span></div><div class="sna-reference-caption">Fictional conversations · reference illustration</div></div>`;
 }
 function illustration(id) {
  switch(id) {
@@ -162,9 +120,25 @@ function illustration(id) {
   case 'social': return snaIllustration();
  }
 }
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const plateObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting&&!motionPreference.matches)entry.target.unpauseAnimations();
+  else entry.target.pauseAnimations();
+ }
+});
+function observePlates(root){
+ root.querySelectorAll('.plate').forEach(plate=>plateObserver.observe(plate));
+}
+motionPreference.addEventListener('change',()=>{
+ plateObserver.disconnect();
+ observePlates(projectContainer);
+});
 function renderProjects(filter) {
+ plateObserver.disconnect();
  projectContainer.innerHTML=projectList.filter(p=>filter==='all'||p.type===filter).map(p=>`<article class="project" id="project-${p.id}"><div class="project-illustration ${p.id}" data-illustration="${p.id}">${illustration(p.id)}</div><div class="project-copy"><span class="meta">${p.org}</span><h3>${p.title}</h3><p>${p.summary}</p><p class="project-impact">${p.impact}</p><div class="tags">${p.tags}</div></div></article>`).join('');
  localize(projectContainer);
+ observePlates(projectContainer);
 }
 renderProjects('all');
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
@@ -176,25 +150,45 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
 }));
 projectContainer.addEventListener('click',event=>{
  const button=event.target.closest('button');
+ const scene=button?.closest('[data-illustration]');
+ if(button?.matches('[data-bridge]')){
+   selectSnaNode(scene.querySelector('[data-sna-node="'+button.dataset.bridge+'"]'),true);
+   return;
+ }
+ if(button?.matches('[data-demo]')){
+   plateObserver.unobserve(scene.querySelector('.plate'));
+   scene.innerHTML=dashboardDemo(Number(button.dataset.demo));
+   observePlates(scene);
+   scene.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ }
+ if(button?.matches('[data-question]')){
+   scene.innerHTML=assistantFlow(Number(button.dataset.question));
+   scene.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ }
  if(button?.matches('[data-source]')) {
   const panel=button.nextElementSibling;
   panel.hidden=!panel.hidden;
   button.setAttribute('aria-expanded',String(!panel.hidden));
-  button.closest('.knowledge-scene').classList.toggle('source-open',!panel.hidden);
+
  }
+ if(button?.matches('[data-cache],[data-outage]'))plateObserver.unobserve(scene.querySelector('.plate'));
  if(button?.matches('[data-outage]')) button.closest('[data-illustration]').innerHTML=kafkaFlow(button.getAttribute('aria-pressed')!=='true');
  if(button?.matches('[data-cache]')) button.closest('[data-illustration]').innerHTML=cacheFlow(button.getAttribute('aria-pressed')==='true');
+ if(button?.matches('[data-cache],[data-outage]')){
+   observePlates(scene);
+   scene.querySelector('button').focus({preventScroll:true});
+ }
  const node=event.target.closest('[data-sna-node]');
  if(node)selectSnaNode(node);
  localize(projectContainer);
 });
-function selectSnaNode(node) {
+function selectSnaNode(node,fromBridge=false) {
  const id=node.getAttribute('aria-pressed')==='true'?null:Number(node.dataset.snaNode);
  const panel=node.closest('[data-illustration]');
  panel.innerHTML=snaIllustration(id);
  localize(panel);
  const focusId=id??Number(node.dataset.snaNode);
- panel.querySelector('[data-sna-node="' + focusId + '"]').focus({preventScroll:true});
+ panel.querySelector((fromBridge?'[data-bridge="':'[data-sna-node="') + focusId + '"]').focus({preventScroll:true});
 }
 projectContainer.addEventListener('keydown',event=>{
  const node=event.target.closest('[data-sna-node]');
