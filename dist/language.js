@@ -1,4 +1,10 @@
 const indonesianCopy = {
+  "Search skills":"Cari skill",
+  "No matching skills.":"Skill yang dicari belum ketemu.",
+  "Clear search":"Hapus pencarian",
+  "Sample data":"Data simulasi",
+  "All accounts":"Semua akun",
+  "Education":"Pendidikan",
   "Image search":"Pencarian gambar",
   "Moderation":"Moderasi",
   "Ads":"Iklan",
@@ -254,7 +260,7 @@ function localize(root=document.body) {
  }
  const elements=[root,...root.querySelectorAll('[aria-label],[alt],meta[name="description"]')];
  for(const element of elements) {
-  for(const attribute of ['aria-label','alt','content']) {
+  for(const attribute of ['aria-label','alt','content','placeholder']) {
    if(!element.hasAttribute(attribute))continue;
    let originals=originalAttributes.get(element);
    if(!originals){originals={};originalAttributes.set(element,originals);}

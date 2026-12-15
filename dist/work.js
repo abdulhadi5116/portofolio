@@ -90,25 +90,40 @@ function snaIllustration(selectedId=null) {
   const a=nodes[edge.a],b=nodes[edge.b];
   const incident=selected&&(edge.a===selected.id||edge.b===selected.id);
   if(edge.cross&&edge.stance&&!edge.strong&&!selected)return '';
-  return `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" class="sna-link ${edge.tone.toLowerCase()} ${edge.stance?'stance':''} ${edge.strong?'strong':''} ${selected?(incident?'focused':'quiet'):''}"/>`;
+  const segment=edge.cross&&edge.strong
+    ? `Q${(a.x+b.x)/2} ${(a.y+b.y)/2+(a.y<b.y?-1:1)*Math.abs(a.x-b.x)*.21} `
+    : 'L';
+  return `<path d="M${a.x} ${a.y}${segment}${b.x} ${b.y}" class="sna-link ${edge.tone.toLowerCase()} ${edge.stance?'stance':''} ${edge.strong?'strong':''} ${selected?(incident?'focused':'quiet'):''}"/>`;
  }).join('');
  const nodeMarkup=nodes.map(node=>{
   const active=!selected||node.id===selected.id||adjacent.has(node.id);
   const mixed=Object.values(node.stances).includes('Positive')&&Object.values(node.stances).includes('Negative');
-  const color=node.type==='Public figure'?'figure':node.sentiment.toLowerCase();
+  const color=mixed?'positive':node.type==='Public figure'?'figure':node.sentiment.toLowerCase();
   const shape=(node.hub?`<circle class="touch" cx="${node.x}" cy="${node.y}" r="28"/>`:"")+`<circle cx="${node.x}" cy="${node.y}" r="${node.r}" class="${color}"/>`;
   const mixedShape=mixed?`<path d="M${node.x} ${node.y-node.r}A${node.r} ${node.r} 0 0 1 ${node.x} ${node.y+node.r}Z" class="negative"/>`:'';
-  const label=node.type==='Public figure'?`<text x="${node.x}" y="${node.y+node.r+22}" text-anchor="middle">${node.name}</text>`:'';
+  const label=node.type==='Public figure'?`<text x="${node.x}" y="${node.y+node.r+32}" text-anchor="middle">${node.name}</text>`:'';
   return `<g class="sna-point ${node.type==='Account'?'account':'hub'} ${active?'':'quiet'} ${node.id===selectedId?'selected':''}" ${node.type!=='Account'?`role="button" tabindex="0" aria-label="Show connections for ${node.name}" aria-pressed="${node.id===selectedId}" data-sna-node="${node.id}"`:''}>${shape}${mixedShape}${label}</g>`;
  }).join('');
- let detail='';
- if(selected){
-  const relations=Object.entries(selected.stances).map(([id,tone])=>`${tone==='Positive'?'Supports':'Criticizes'} ${nodes[id].name}`).join(' · ');
-  detail=`<div class="sna-detail" aria-live="polite"><b>${selected.name}</b><span>${relations||'Connected accounts and conversations'}</span></div>`;
- }
  const bridges=nodes.filter(n=>['@ruang.nalar','@dimas.aksara','@catatan.ratri'].includes(n.name));
  const choices=bridges.map(n=>`<button data-bridge="${n.id}" aria-pressed="${selectedId===n.id}">${n.name}</button>`).join('');
- return `<div class="sna-reference"><div class="choices">${choices}</div><svg viewBox="${minX} ${minY} ${width} ${height}" role="group" aria-label="Illustrative social network based on the supplied reference, showing figures, influencers, connected accounts, and sentiment on relationships.">${edgeMarkup}${nodeMarkup}</svg>${detail}<div class="sna-reference-legend"><span><i class="positive"></i>Support</span><span><i class="negative"></i>Criticism</span><span><i class="mixed"></i>Mixed stance</span></div><div class="sna-reference-caption">Fictional conversations · reference illustration</div></div>`;
+ const legend=`<div class="sna-reference-legend"><span><i class="positive"></i>Support</span><span><i class="negative"></i>Criticism</span><span><i class="mixed"></i>Mixed stance</span></div>`;
+ let detail=legend;
+ if(selected){
+   const links=Object.entries(selected.stances).map(([id,tone])=>
+     `<span><i class="${tone.toLowerCase()}"></i><span>${tone==='Positive'?'Supports':'Criticizes'}</span> ${nodes[id].name}</span>`);
+   // Count only incoming signed relationships for a selected figure.
+   if(selected.type==='Public figure'){
+     for(const tone of ['Positive','Negative']){
+       const count=nodes.filter(n=>n.stances[selected.id]===tone).length;
+       links.push(`<span><i class="${tone.toLowerCase()}"></i>${count} <span>${tone==='Positive'?'Support':'Criticism'}</span></span>`);
+     }
+   }
+   detail=`<div class="sna-detail"><b>${selected.name}</b><div class="sna-reference-legend">${links.join('')}</div></div>`;
+ }
+ return `<div class="sna-reference"><div class="choices">
+   <button data-reset-graph aria-pressed="${!selected}">All accounts</button>${choices}</div>
+   <svg viewBox="${minX} ${minY} ${width} ${height}" role="group" aria-label="Illustrative social network based on the supplied reference, showing figures, influencers, connected accounts, and sentiment on relationships.">${edgeMarkup}${nodeMarkup}</svg>
+   <div class="graph-caption"><div aria-live="polite">${detail}</div><small>Sample data</small></div></div>`;
 }
 function illustration(id) {
  switch(id) {
@@ -151,6 +166,12 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
 projectContainer.addEventListener('click',event=>{
  const button=event.target.closest('button');
  const scene=button?.closest('[data-illustration]');
+ if(button?.matches('[data-reset-graph]')){
+   scene.innerHTML=snaIllustration();
+   localize(scene);
+   scene.querySelector('[data-reset-graph]').focus({preventScroll:true});
+   return;
+ }
  if(button?.matches('[data-bridge]')){
    selectSnaNode(scene.querySelector('[data-sna-node="'+button.dataset.bridge+'"]'),true);
    return;
@@ -204,7 +225,16 @@ function updateCareer() {
  const rect=career.getBoundingClientRect();
  const fill=Math.max(0,Math.min(rect.height,innerHeight*.62-rect.top));
  career.style.setProperty('--career-fill',fill+'px');
- career.querySelectorAll('article').forEach(entry=>entry.classList.toggle('passed',entry.getBoundingClientRect().top<innerHeight*.62));
+ const entries=[...career.querySelectorAll('article')];
+ const current=Math.max(0,entries.findLastIndex(entry=>entry.getBoundingClientRect().top+32<Math.min(340,innerHeight*.46)));
+ entries.forEach((entry,i)=>{
+   entry.classList.toggle('passed',entry.getBoundingClientRect().top+32<innerHeight*.62);
+   entry.classList.toggle('current',i===current);
+ });
+ document.querySelectorAll('.layers a').forEach((link,i)=>{
+   if(i===current)link.setAttribute('aria-current','step');
+   else link.removeAttribute('aria-current');
+ });
 }
 function scheduleCareer() {
  if(!scrollPending){scrollPending=true;requestAnimationFrame(updateCareer);}
